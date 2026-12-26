@@ -117,3 +117,43 @@ for (const [mode, t] of Object.entries(THEMES)) {
   w('stack', stack(t)); w('stack-mobile', stack(t, true))
   for (const l of LINKS) w(`link-${l[0].toLowerCase()}`, button(l, t))
 }
+
+// Top languages: how many public repos use each language, forks included.
+// Counting repos, not bytes, stops one huge fork from drowning out everything else.
+const USER = 'snaximuscs'
+const NOT_CODE = ['Makefile', 'CMake', 'Dockerfile', 'Batchfile', 'Linker Script', 'Go Template', 'HTML', 'CSS']
+const api = async url => {
+  const r = await fetch(url, { headers: { 'user-agent': 'readme-build' } })
+  if (!r.ok) throw new Error(`GitHub API ${r.status}: ${url}`)
+  return r.json()
+}
+const repos = (await api(`https://api.github.com/users/${USER}/repos?per_page=100`)).filter(r => r.name !== USER)
+const perRepo = (await Promise.all(repos.map(r => api(r.languages_url)))).filter(l => Object.keys(l).length)
+const totals = {}
+for (const langs of perRepo) for (const [name, bytes] of Object.entries(langs)) {
+  if (NOT_CODE.includes(name)) continue
+  const l = totals[name] ??= { name, repos: 0, bytes: 0 }
+  l.repos++; l.bytes += bytes
+}
+const top = Object.values(totals).sort((a, b) => b.repos - a.repos || b.bytes - a.bytes).slice(0, 6)
+
+function languages(t, narrow) {
+  const n = perRepo.length
+  const label = `Top languages by number of repositories, out of ${n}, forks included. ` + top.map(l => `${l.name}: ${l.repos}`).join(', ')
+  const W = narrow ? 440 : 900, ear = narrow ? 26 : 34, x0 = narrow ? 40 : 54, cols = narrow ? 1 : 2
+  const gap = 36, cw = (W - 2 * x0 - gap * (cols - 1)) / cols, rows = Math.ceil(top.length / cols), rh = 40
+  const H = 62 + rows * rh + 14
+  let s = chassis(W, H, ear, t) + text(mono, `Repos per language, of ${n} incl. forks`, x0, 36, narrow ? 15 : 14, t.mute)
+  top.forEach((l, i) => {
+    const x = x0 + Math.floor(i / rows) * (cw + gap), y = 58 + (i % rows) * rh
+    const bx = x + 108, bw = cw - 108 - 30, sw = (bw - (n - 1) * 3) / n
+    s += text(mono, l.name, x, y + 19, 16, t.ink) + text(mono, String(l.repos), x + cw, y + 19, 16, t.ink, 'end')
+    for (let k = 0; k < n; k++) s += rect((bx + k * (sw + 3)).toFixed(1), y + 4, sw.toFixed(1), 20, k < l.repos ? (i ? t.mute : t.accent) : t.well, k < l.repos ? '' : t.line, 2)
+  })
+  return svg(W, H, label, s)
+}
+for (const [mode, t] of Object.entries(THEMES)) {
+  fs.writeFileSync(path.join(out, `languages-${mode}.svg`), languages(t))
+  fs.writeFileSync(path.join(out, `languages-mobile-${mode}.svg`), languages(t, true))
+}
+console.log(top.map(l => `${l.name} ${l.repos}/${perRepo.length}`).join(', '))

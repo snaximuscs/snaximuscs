@@ -24,6 +24,15 @@ I'm a student and developer, passionate about servers, networking, and building 
   <img src="assets/stack-light.svg" width="100%" alt="Cloud: DigitalOcean, Cloudflare, Alibaba Cloud, Linode, Oracle, Vultr. Serving: Nginx, Apache, Docker. Data: MariaDB, MySQL, Redis, SQLite. Code: Bash, .NET, Laravel, CMake. Games and GPU: Steam, AMD, NVIDIA.">
 </picture>
 
+## Top languages
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/languages-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/languages-mobile-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/languages-dark.svg">
+  <img src="assets/languages-light.svg" width="100%" alt="Languages by number of repositories, forks included. C++ is used in the most.">
+</picture>
+
 ## GitHub activity
 
 <picture>
