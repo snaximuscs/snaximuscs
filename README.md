@@ -13,8 +13,6 @@
   <a href="mailto:batbileg@1st.mn"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-email-dark.svg"><img src="assets/link-email-light.svg" height="44" alt="Email"></picture></a>
 </p>
 
-I'm a student and developer, passionate about servers, networking, and building real-world systems.
-
 ## Languages I speak
 
 <picture>
