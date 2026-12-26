@@ -22,7 +22,7 @@ const STACK = [
   ['Code', [['Bash', 'gnubash'], ['.NET', 'dotnet'], ['Laravel', 'laravel'], ['CMake', 'cmake']]],
   ['Games & GPU', [['Steam', 'steam'], ['AMD', 'amd'], ['NVIDIA', 'nvidia']]],
 ]
-const SPOKEN = [['Mongolian', 'mn'], ['English', 'en'], ['Chinese', 'zh']]
+const SPOKEN = [['Mongolian', 'mn'], ['English', 'en'], ['Chinese', 'zh'], ['Russian', 'ru']]
 const LINKS = [['Discord', 'discord'], ['YouTube', 'youtube'], ['Instagram', 'instagram'], ['Facebook', 'facebook'], ['Email', 'gmail']]
 
 const THEMES = {
@@ -127,7 +127,7 @@ function spoken(t, narrow) {
   let s = chassis(W, mh + 24, ear, t)
   SPOKEN.forEach(([name, slug], i) => {
     const x = x0 + i * (mw + gap)
-    s += rect(x, 12, mw, mh, t.well, t.line) + mark(slug, x + mw / 2, 45, 90, 30, t.ink) + text(mono, name, x + mw / 2, 85, 15, t.mute, 'middle')
+    s += rect(x, 12, mw, mh, t.well, t.line) + mark(slug, x + mw / 2, 45, Math.min(90, mw - 24), 30, t.ink) + text(mono, name, x + mw / 2, 85, narrow ? 13 : 15, t.mute, 'middle')
   })
   return svg(W, mh + 24, `Languages I speak: ${SPOKEN.map(l => l[0]).join(', ')}`, s)
 }

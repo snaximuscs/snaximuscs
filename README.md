@@ -19,7 +19,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/spoken-mobile-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/spoken-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/spoken-dark.svg">
-  <img src="assets/spoken-light.svg" width="100%" alt="Mongolian, English, Chinese">
+  <img src="assets/spoken-light.svg" width="100%" alt="Mongolian, English, Chinese, Russian">
 </picture>
 
 ## Tech stack
