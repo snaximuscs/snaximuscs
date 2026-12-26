@@ -15,16 +15,25 @@
 
 I'm a student and developer, passionate about servers, networking, and building real-world systems.
 
+## Languages I speak
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/spoken-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/spoken-mobile-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/spoken-dark.svg">
+  <img src="assets/spoken-light.svg" width="100%" alt="Mongolian, English, Chinese">
+</picture>
+
 ## Tech stack
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/stack-mobile-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/stack-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg">
-  <img src="assets/stack-light.svg" width="100%" alt="Cloud: DigitalOcean, Cloudflare, Alibaba Cloud, Linode, Oracle, Vultr. Serving: Nginx, Apache, Docker. Data: MariaDB, MySQL, Redis, SQLite. Code: Bash, .NET, Laravel, CMake. Games and GPU: Steam, AMD, NVIDIA.">
+  <img src="assets/stack-light.svg" width="100%" alt="Cloud: OVHcloud, Cloudflare, Alibaba Cloud, Telecom Mongolia, Oracle, Mobicom Corporation LLC. Serving: Nginx, Apache, Docker. Data: MariaDB, MySQL, Redis, SQLite. Code: Bash, .NET, Laravel, CMake. Games and GPU: Steam, AMD, NVIDIA.">
 </picture>
 
-## Top languages
+## Top programming languages
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/languages-mobile-dark.svg">

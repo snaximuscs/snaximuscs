@@ -16,12 +16,13 @@ const mono = font('chivo-mono', 'chivo-mono-latin-500-normal.woff')
 const NAME = 'SNAXIMUS.DEV'
 const ROLE = ['Linux systems, web and', 'game server hosting']
 const STACK = [
-  ['Cloud', [['DigitalOcean', 'digitalocean'], ['Cloudflare', 'cloudflare'], ['Alibaba Cloud', 'alibabacloud'], ['Linode', 'linode'], ['Oracle', 'oracle'], ['Vultr', 'vultr']]],
+  ['Cloud', [['OVHcloud', 'ovh'], ['Cloudflare', 'cloudflare'], ['Alibaba Cloud', 'alibabacloud'], ['Telecom\nMongolia', 'telecommongolia'], ['Oracle', 'oracle'], ['Mobicom\nCorporation LLC', 'mobicom']]],
   ['Serving', [['Nginx', 'nginx'], ['Apache', 'apache'], ['Docker', 'docker']]],
   ['Data', [['MariaDB', 'mariadb'], ['MySQL', 'mysql'], ['Redis', 'redis'], ['SQLite', 'sqlite']]],
   ['Code', [['Bash', 'gnubash'], ['.NET', 'dotnet'], ['Laravel', 'laravel'], ['CMake', 'cmake']]],
   ['Games & GPU', [['Steam', 'steam'], ['AMD', 'amd'], ['NVIDIA', 'nvidia']]],
 ]
+const SPOKEN = [['Mongolian', 'mn'], ['English', 'en'], ['Chinese', 'zh']]
 const LINKS = [['Discord', 'discord'], ['YouTube', 'youtube'], ['Instagram', 'instagram'], ['Facebook', 'facebook'], ['Email', 'gmail']]
 
 const THEMES = {
@@ -30,10 +31,24 @@ const THEMES = {
 }
 
 const esc = s => s.replace(/&/g, '&amp;')
-const iconPath = slug => slug === 'linode'
-  ? fs.readFileSync(path.join(here, 'linode.path.txt'), 'utf8').trim() // dropped from newer simple-icons
-  : fs.readFileSync(path.join(here, `node_modules/simple-icons/icons/${slug}.svg`), 'utf8').match(/ d="([^"]+)"/)[1]
+// Shapes that simple-icons does not have: traced from the companies' own sites, plus the language glyphs
+const LOGOS = JSON.parse(fs.readFileSync(path.join(here, 'logos.json'), 'utf8'))
+const iconPath = slug => fs.readFileSync(path.join(here, `node_modules/simple-icons/icons/${slug}.svg`), 'utf8').match(/ d="([^"]+)"/)[1]
 const icon = (slug, x, y, s, fill) => `<path transform="translate(${x} ${y}) scale(${s / 24})" fill="${fill}" d="${iconPath(slug)}"/>`
+// Centred in a box, whatever the logo's proportions
+const mark = (slug, cx, cy, maxW, maxH, fill) => {
+  const l = LOGOS[slug]
+  if (!l) return icon(slug, cx - maxH / 2, cy - maxH / 2, maxH, fill)
+  const k = Math.min(maxW / l.w, maxH / l.h)
+  return `<path transform="translate(${(cx - l.w * k / 2).toFixed(2)} ${(cy - l.h * k / 2).toFixed(2)}) scale(${k.toFixed(4)})" fill="${fill}" d="${l.d}"/>`
+}
+// One module: logo with a one or two line name under it
+const module = ([name, slug], x, y, w, h, size, t) => {
+  const lines = name.split('\n'), two = lines.length > 1
+  let s = rect(x, y, w, h, t.well, t.line) + mark(slug, x + w / 2, y + (two ? 23 : 27), slug === 'mobicom' ? 48 : 62, two ? 30 : 28, t.ink)
+  lines.forEach((l, i) => { s += text(mono, l, x + w / 2, y + h - 14 - (lines.length - 1 - i) * 13 + (two ? 3 : 0), two ? size - 2 : size, t.mute, 'middle') })
+  return s
+}
 const text = (f, s, x, y, size, fill, anchor = 'start') => {
   const w = f.getAdvanceWidth(s, size)
   const x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x
@@ -81,7 +96,7 @@ function header(t, narrow) {
 }
 
 function stack(t, narrow) {
-  const label = 'Tech stack. ' + STACK.map(([g, m]) => `${g}: ${m.map(a => a[0]).join(', ')}`).join('. ')
+  const label = 'Tech stack. ' + STACK.map(([g, m]) => `${g}: ${m.map(a => a[0].replace('\n', ' ')).join(', ')}`).join('. ')
   const W = narrow ? 440 : 900, ear = narrow ? 26 : 34, cols = narrow ? 3 : 6
   const x0 = narrow ? 36 : 178, gap = 6, mh = narrow ? 80 : 76
   const mw = (W - ear - 10 - x0 - gap * (cols - 1)) / cols
@@ -95,8 +110,7 @@ function stack(t, narrow) {
     for (let i = 0; i < rows * cols; i++) {
       const x = x0 + (i % cols) * (mw + gap), my = top + Math.floor(i / cols) * (mh + gap), m = mods[i]
       if (m) {
-        u += rect(x, my, mw, mh, t.well, t.line) + icon(m[1], x + mw / 2 - 14, my + 13, 28, t.ink)
-          + text(mono, m[0], x + mw / 2, my + mh - 14, narrow ? 13.5 : 12, t.mute, 'middle')
+        u += module(m, x, my, mw, mh, narrow ? 13.5 : 12, t)
       } else { // blanking plate
         for (let r = 0; r < 5; r++) u += `<path d="M${x + 14} ${my + mh / 2 - 20 + r * 10}h${mw - 28}" stroke="${t.line}" stroke-width="3" stroke-linecap="round"/>`
       }
@@ -107,6 +121,17 @@ function stack(t, narrow) {
   return svg(W, y - 4, label, s, true)
 }
 
+function spoken(t, narrow) {
+  const W = narrow ? 440 : 900, ear = narrow ? 26 : 34, x0 = ear + 10, gap = 6, mh = 88
+  const mw = (W - 2 * x0 - gap * (SPOKEN.length - 1)) / SPOKEN.length
+  let s = chassis(W, mh + 24, ear, t)
+  SPOKEN.forEach(([name, slug], i) => {
+    const x = x0 + i * (mw + gap)
+    s += rect(x, 12, mw, mh, t.well, t.line) + mark(slug, x + mw / 2, 45, 90, 30, t.ink) + text(mono, name, x + mw / 2, 85, 15, t.mute, 'middle')
+  })
+  return svg(W, mh + 24, `Languages I speak: ${SPOKEN.map(l => l[0]).join(', ')}`, s)
+}
+
 const button = ([name, slug], t) => svg(150, 44, name,
   rect(.5, .5, 149, 43, t.plate, t.line, 5) + icon(slug, 16, 13, 18, t.accent) + text(mono, name, 46, 27, 15, t.ink))
 
@@ -115,6 +140,7 @@ for (const [mode, t] of Object.entries(THEMES)) {
   const w = (n, c) => fs.writeFileSync(path.join(out, `${n}-${mode}.svg`), c)
   w('header', header(t)); w('header-mobile', header(t, true))
   w('stack', stack(t)); w('stack-mobile', stack(t, true))
+  w('spoken', spoken(t)); w('spoken-mobile', spoken(t, true))
   for (const l of LINKS) w(`link-${l[0].toLowerCase()}`, button(l, t))
 }
 
